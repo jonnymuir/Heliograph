@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using ModelContextProtocol;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Heliograph.Mcp;
 
@@ -15,6 +18,16 @@ public static class CorrespondenceAuthoringMcpExtensions
 {
     /// <summary>The address the endpoint is mapped at unless the host chooses another.</summary>
     public const string DefaultPattern = "/heliograph/correspondence-authoring/mcp";
+
+    /// <summary>
+    /// How tool results are written. A part a correspondence does not have is left out of what the agent is sent,
+    /// not sent as null, so this is set here rather than taken from the SDK's defaults, which have changed between
+    /// releases (ModelContextProtocol 2.4.1 began writing nulls).
+    /// </summary>
+    private static readonly JsonSerializerOptions ToolResultOptions = new(McpJsonUtilities.DefaultOptions)
+    {
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
 
     /// <summary>
     /// Registers the MCP server with the authoring tools, the prompts, and every guide in docs/skills as a resource.
@@ -39,7 +52,7 @@ public static class CorrespondenceAuthoringMcpExtensions
 
         services.AddMcpServer(options => options.ServerInstructions = CorrespondenceAuthoringInstructions.Compose(instructions))
             .WithHttpTransport()
-            .WithToolsFromAssembly(typeof(CorrespondenceAuthoringTools).Assembly)
+            .WithToolsFromAssembly(typeof(CorrespondenceAuthoringTools).Assembly, ToolResultOptions)
             .WithPromptsFromAssembly(typeof(CorrespondenceAuthoringPrompts).Assembly)
             .WithResources(Skills.Resources());
 
