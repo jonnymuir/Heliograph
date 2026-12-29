@@ -14,6 +14,9 @@
     <PackageReference Include="Aspire.Hosting.AppHost" />
     <!-- Aspire still pulls MessagePack 2.5.302 (GHSA-qhrr-8q5h-9q3h); drop once it doesn't. -->
     <PackageReference Include="MessagePack" />
+    <!-- Floor for a transitive dependency (via Aspire): versions below 18.1.2 carry
+         GHSA-r5w3-c3gf-w53h. Drop once Aspire no longer resolves an affected version. -->
+    <PackageReference Include="YamlDotNet" />
     <PackageReference Include="OpenTelemetry.Api" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
